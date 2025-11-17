@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<style>
+    .title {
+        text-align: center;
+        margin-top: 10px;
+        font-size: 18px;
+        color: #333;
+        font-family: 'Helvetica', sans-serif;
+    }
+
+    .category-container {
+        background-color: #f9f9f9;
+        padding: 20px;
+        margin-bottom: 20px;
+        border-radius: 10px;
+    }
+
+    .thumbnail {
+        width: 100%;
+        height: auto;
+        border: 2px solid #ccc;
+    }
+</style>
+
+<h1 class="title">Photo Gallery</h1>
+{% for category, images in gallery.items() %}
+<div class="category-container">
+    <h2>{{ category }}</h2>
+    {% if session.get('username') == 'admin' %}
+    <form action="{{ url_for('delete_gallery') }}" method="post">
+        <input type="hidden" name="category" value="{{ category }}">
+        <button type="submit" class="btn btn-danger mb-3">Delete Gallery</button>
+    </form>
+    {% endif %}
+    <div class="row">
+        {% for image in images %}
+        <div class="col-md-2">
+            <div class="card mb-4">
+                <a
+                    href="{{ url_for('image_page', category=category, image=image, image_path='uploads/' + category + '/' + image) }}">
+                    <img src="{{ url_for('static', filename='thumbnails/' + category + '/' + image) }}"
+                        class="card-img-top thumbnail" alt="{{ image }}">
+                </a>
+                <div class="card-body">
+                    <h5 class="card-title title">{{ image }}</h5>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endfor %}
+{% endblock %}
